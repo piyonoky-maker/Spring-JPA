@@ -1,0 +1,50 @@
+server:
+  port: 8000
+  servlet:
+    context-path: /
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+logging:
+  pattern:
+    console: "${LOGPATTERN_CONSOLE:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}:%line)-%msg%n}"
+  level:
+    org.springframework.security: ${SPRING_SECURITY_LOG_LEVEL:TRACE}
+spring:
+  mvc:
+    view:
+      prefix: /WEB-INF/views/
+      suffix: .jsp
+  datasource:
+    #url: jdbc:mysql://localhost:3306/kiwidb?serverTimezone=Asia/Seoul
+    #Docker는 컨테이너와 호스트간 통신을 단절함.
+    #호스트를 가리키는 가상 DNS 이름을 사용함.-> host.docker.internal
+    url: jdbc:mysql://localhost:3306/kiwidb?serverTimezone=Asia/Seoul
+    username: root
+    password: 12345678
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 20000
+      validation-timeout: 3000
+      minimum-idle: 5
+      maximum-pool-size: 12
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      auto-commit: true
+      pool-name: myPool
+  jpa:
+    hibernate:
+      ddl-auto: update #create update none
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    show-sql: true
+# 32글자 이상 문자열을 https://www.base64encode.org/에 넣고 ENCODE버튼 클릭하면
+# 아래처럼 만들어줌
+# 예시: springbootauthaccesstokenhellospringbootauthaccesstokenhello
+# JWT서명: JWT는 토큰의 무결성을 보장하기 위해 서명을 사용
+# 이 때 서버는 비밀키를 사용하여 토큰에 서명하고 클라이언트가 전달한 토큰의 서명이
+# 올바른지 검증함.
+jwt:
+  secret: c3ByaW5nYm9vdGF1dGhhY2Nlc3N0b2tlbmhlbGxvc3ByaW5nYm9vdGF1dGhhY2Nlc3N0b2tlbmhlbGxv
+  expiration: 2 # 분단위:120초 - 2분 동안 유지 - 90초미만 일때 연장 여부 물어봄.
